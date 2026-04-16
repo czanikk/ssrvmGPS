@@ -641,78 +641,167 @@ function clearSearch()  { document.getElementById('search-inp').value = ''; rend
 // ══════════════════════════════════════════════════════════
 //  BUS SVG
 // ══════════════════════════════════════════════════════════
-function busSVG(status, size) {
-  const h = size || 32;
-  const w = Math.round(h * 1.9);
+function busSVG(status, h) {
+  const w = Math.round(h * 1.85);
+  
   const c = status === 'active'
-    ? { body:'#16a34a', shine:'#22c55e', glass:'#bbf7d0', wheel:'#14532d', light:'#fef08a', tail:'#f97316', stripe:'#15803d' }
+    ? {
+        body: '#16a34a',       // Green base
+        roof: '#22c55e',       // Lighter green top
+        stripe: '#15803d',     // Dark green accent
+        glass: '#bbf7d0',      // Windshield tint
+        wheel: '#14532d',      // Tire color
+        wheelRim: '#4ade80',   // Rim highlight
+        headlight: '#fef08a',  // Yellow headlight
+        taillight: '#f97316',  // Orange tail
+        lightBar: '#22c55e',   // Roof LED bar
+        glow: 'rgba(34,197,94,0.3)'
+      }
     : status === 'stopped'
-    ? { body:'#ca8a04', shine:'#eab308', glass:'#fef9c3', wheel:'#713f12', light:'#fef9c3', tail:'#dc2626', stripe:'#a16207' }
-    : { body:'#b91c1c', shine:'#ef4444', glass:'#fecaca', wheel:'#450a0a', light:'#fca5a5', tail:'#6b7280', stripe:'#991b1b' };
-  return `<svg
-    width="${w}" height="${h}"
-    viewBox="0 0 96 50"
-    xmlns="http://www.w3.org/2000/svg"
-    style="display:block;overflow:visible">
+    ? {
+        body: '#ca8a04',       // Amber base
+        roof: '#eab308',       // Lighter amber top
+        stripe: '#a16207',     // Dark amber accent
+        glass: '#fef9c3',      // Windshield tint
+        wheel: '#713f12',      // Tire color
+        wheelRim: '#fbbf24',   // Rim highlight
+        headlight: '#fef9c3',  // Bright headlight
+        taillight: '#dc2626',  // Red tail
+        lightBar: '#eab308',   // Roof LED bar
+        glow: 'rgba(234,179,8,0.3)'
+      }
+    : {
+        body: '#b91c1c',       // Red base
+        roof: '#ef4444',       // Lighter red top
+        stripe: '#991b1b',     // Dark red accent
+        glass: '#fecaca',      // Windshield tint
+        wheel: '#450a0a',      // Tire color
+        wheelRim: '#f87171',   // Rim highlight
+        headlight: '#fca5a5',  // Dimmed headlight
+        taillight: '#6b7280',  // Gray tail
+        lightBar: '#ef4444',   // Roof LED bar
+        glow: 'rgba(239,68,68,0.3)'
+      };
+
+  return `<svg width="${w}" height="${h}" viewBox="0 0 90 49" 
+               xmlns="http://www.w3.org/2000/svg" style="display:block;overflow:visible">
+
     <defs>
-      <linearGradient id="g${status}" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%"   stop-color="${c.shine}"/>
+      <linearGradient id="topGrad${status}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${c.roof}"/>
         <stop offset="100%" stop-color="${c.body}"/>
       </linearGradient>
+      <linearGradient id="glassGrad${status}" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="${c.glass}" opacity="0.6"/>
+        <stop offset="100%" stop-color="${c.glass}" opacity="0.3"/>
+      </linearGradient>
+      <filter id="dropShadow${status}">
+        <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="${c.glow}" flood-opacity="0.5"/>
+      </filter>
     </defs>
-    <rect x="2" y="6" width="88" height="32" rx="5" fill="url(#g${status})"/>
-    <rect x="6" y="4" width="80" height="12" rx="4" fill="${c.shine}" opacity="0.5"/>
-    <rect x="2" y="28" width="88" height="3" fill="${c.stripe}" opacity="0.6"/>
-    <rect x="78" y="6" width="12" height="32" rx="3" fill="${c.body}" opacity="0.85"/>
-    <rect x="78" y="6" width="2.5" height="32" fill="${c.stripe}" opacity="0.5"/>
-    <rect x="5" y="9" width="16" height="12" rx="2.5" fill="${c.glass}" opacity="0.85"/>
-    <polygon points="5,9 21,9 21,10 5,10" fill="white" opacity="0.4"/>
-    <rect x="25" y="10" width="14" height="10" rx="2" fill="${c.glass}" opacity="0.85"/>
-    <polygon points="25,10 39,10 39,11 25,11" fill="white" opacity="0.35"/>
-    <rect x="43" y="10" width="14" height="10" rx="2" fill="${c.glass}" opacity="0.85"/>
-    <polygon points="43,10 57,10 57,11 43,11" fill="white" opacity="0.35"/>
-    <rect x="61" y="10" width="13" height="10" rx="2" fill="${c.glass}" opacity="0.85"/>
-    <polygon points="61,10 74,10 74,11 61,11" fill="white" opacity="0.35"/>
-    <rect x="80" y="10" width="8" height="10" rx="1.5" fill="${c.glass}" opacity="0.7"/>
-    <rect x="2" y="11" width="5" height="6" rx="1.5" fill="${c.light}" opacity="0.95"/>
-    <rect x="2" y="11" width="5" height="2.5" rx="1" fill="white" opacity="0.5"/>
-    <rect x="89" y="11" width="5" height="4" rx="1" fill="${c.tail}" opacity="0.9"/>
-    <rect x="89" y="17" width="5" height="3" rx="1" fill="${c.tail}" opacity="0.55"/>
-    <rect x="24" y="27" width="40" height="9" rx="2" fill="${c.stripe}" opacity="0.55"/>
-    <text x="44" y="34" font-size="6.5" font-weight="900" text-anchor="middle" fill="white" opacity="0.9"
-          font-family="Arial Black,Arial,sans-serif" letter-spacing="0.8">SSRVM</text>
-    <circle cx="22" cy="42" r="7"   fill="#1a1a2e"/>
-    <circle cx="22" cy="42" r="4.5" fill="${c.stripe}"/>
-    <circle cx="22" cy="42" r="2.5" fill="${c.shine}"/>
-    <circle cx="22" cy="42" r="1"   fill="white" opacity="0.6"/>
-    <circle cx="72" cy="42" r="7"   fill="#1a1a2e"/>
-    <circle cx="72" cy="42" r="4.5" fill="${c.stripe}"/>
-    <circle cx="72" cy="42" r="2.5" fill="${c.shine}"/>
-    <circle cx="72" cy="42" r="1"   fill="white" opacity="0.6"/>
-    <path d="M15 36 Q22 30 29 36" fill="none" stroke="${c.shine}" stroke-width="1.5" opacity="0.35"/>
-    <path d="M65 36 Q72 30 79 36" fill="none" stroke="${c.shine}" stroke-width="1.5" opacity="0.35"/>
-    <rect x="18" y="4" width="52" height="2" rx="1" fill="${c.shine}" opacity="0.8"/>
+
+    <!-- ── Shadow underneath ── -->
+    <ellipse cx="45" cy="46" rx="38" ry="4" fill="rgba(0,0,0,0.25)" filter="blur(1px)"/>
+
+    <!-- ── Main Body (side panels) ── -->
+    <rect x="8" y="7" width="70" height="35" rx="5" fill="${c.body}"/>
+    
+    <!-- ── Side Stripe ── -->
+    <rect x="8" y="20" width="70" height="3" fill="${c.stripe}" opacity="0.55"/>
+
+    <!-- ── Roof Panel (slightly lighter on top) ── -->
+    <rect x="11" y="10" width="64" height="29" rx="4" fill="${c.roof}"/>
+    <rect x="12" y="12" width="62" height="25" rx="3" fill="url(#topGrad${status})" opacity="0.85"/>
+
+    <!-- ── Front Windshield (angled to show perspective) ── -->
+    <polygon points="15,14 23,14 28,20 15,20" fill="url(#glassGrad${status})"/>
+    <!-- Windshield glare line -->
+    <line x1="15" y1="15" x2="26" y2="15" stroke="white" stroke-width="1" opacity="0.3"/>
+
+    <!-- ── Passenger Windows (left side) ── -->
+    <rect x="14" y="21" width="20" height="10" rx="2" fill="url(#glassGrad${status})"/>
+    <line x1="14" y1="22" x2="34" y2="22" stroke="white" stroke-width="1" opacity="0.25"/>
+
+    <rect x="38" y="21" width="18" height="10" rx="2" fill="url(#glassGrad${status})"/>
+    <line x1="38" y1="22" x2="56" y2="22" stroke="white" stroke-width="1" opacity="0.25"/>
+
+    <!-- ── Rear Window (right side) ── -->
+    <polygon points="68,14 75,14 76,24 68,24" fill="url(#glassGrad${status})"/>
+    <line x1="68" y1="15" x2="75" y2="15" stroke="white" stroke-width="1" opacity="0.3"/>
+
+    <!-- ── Door Outline ── -->
+    <rect x="54" y="21" width="12" height="11" rx="1.5" fill="none" stroke="${c.stripe}" stroke-width="1" opacity="0.5"/>
+    <!-- Door handle -->
+    <circle cx="60" cy="26.5" r="1.5" fill="${c.stripe}" opacity="0.7"/>
+
+    <!-- ── Front Headlights (yellow dots) ── -->
+    <circle cx="16" cy="9.5" r="2.5" fill="${c.headlight}" filter="brightness(1.1)"/>
+    <circle cx="75" cy="9.5" r="2.5" fill="${c.headlight}" filter="brightness(1.1)"/>
+    <!-- Small bright center -->
+    <circle cx="16" cy="8.5" r="1" fill="white" opacity="0.8"/>
+    <circle cx="75" cy="8.5" r="1" fill="white" opacity="0.8"/>
+
+    <!-- ── Rear Taillights (orange/red) ── -->
+    <circle cx="16" cy="41.5" r="2" fill="${c.taillight}" opacity="0.85"/>
+    <circle cx="75" cy="41.5" r="2" fill="${c.taillight}" opacity="0.85"/>
+
+    <!-- ── Wheels (top-down view shows tire oval) ── -->
+    <!-- Front-left wheel -->
+    <ellipse cx="20" cy="7.5" rx="5" ry="3" fill="#1e293b"/>
+    <ellipse cx="20" cy="7.5" rx="3" ry="2" fill="${c.wheel}"/>
+    <ellipse cx="20" cy="7.5" rx="2" ry="1.2" fill="${c.wheelRim}"/>
+
+    <!-- Front-right wheel -->
+    <ellipse cx="72" cy="7.5" rx="5" ry="3" fill="#1e293b"/>
+    <ellipse cx="72" cy="7.5" rx="3" ry="2" fill="${c.wheel}"/>
+    <ellipse cx="72" cy="7.5" rx="2" ry="1.2" fill="${c.wheelRim}"/>
+
+    <!-- Rear-left wheel -->
+    <ellipse cx="22" cy="42" rx="5" ry="3" fill="#1e293b"/>
+    <ellipse cx="22" cy="42" rx="3" ry="2" fill="${c.wheel}"/>
+    <ellipse cx="22" cy="42" rx="2" ry="1.2" fill="${c.wheelRim}"/>
+
+    <!-- Rear-right wheel -->
+    <ellipse cx="70" cy="42" rx="5" ry="3" fill="#1e293b"/>
+    <ellipse cx="70" cy="42" rx="3" ry="2" fill="${c.wheel}"/>
+    <ellipse cx="70" cy="42" rx="2" ry="1.2" fill="${c.wheelRim}"/>
+
+    <!-- ── SSRVM Label (on roof) ── -->
+    <rect x="30" y="24" width="32" height="8" rx="2" fill="${c.stripe}" opacity="0.55"/>
+    <text x="46" y="30" font-size="6.5" font-weight="900" text-anchor="middle"
+          fill="white" opacity="0.9" font-family="Arial Black,Arial,sans-serif"
+          letter-spacing="0.8">SSRVM</text>
+
+    <!-- ── Roof LED Strip (glows with status color) ── -->
+    <rect x="25" y="14" width="36" height="2" rx="1" fill="${c.lightBar}" opacity="0.85"/>
+    <rect x="26" y="15" width="2" height="1" rx="0.5" fill="white" opacity="0.6"/>
+    <rect x="29" y="15" width="2" height="1" rx="0.5" fill="white" opacity="0.6"/>
+    <rect x="32" y="15" width="2" height="1" rx="0.5" fill="white" opacity="0.6"/>
+
+    <!-- ── Direction indicator arrow (small triangle on front) ── -->
+    <polygon points="43,6 46,10 40,10" fill="${c.lightBar}" opacity="0.7"/>
+
   </svg>`;
 }
 
 function busMarkerHTML(status, heading) {
-  const colors = {
-    active:  { ring:'#22c55e', glow:'rgba(34,197,94,0.3)'  },
-    stopped: { ring:'#eab308', glow:'rgba(234,179,8,0.3)'  },
-    offline: { ring:'#ef4444', glow:'rgba(239,68,68,0.3)'  },
-  };
-  const col  = colors[status] || colors.offline;
+  const col = status === 'active'
+    ? { ring:'#22c55e', glow:'rgba(34,197,94,0.25)' }
+    : status === 'stopped'
+    ? { ring:'#eab308', glow:'rgba(234,179,8,0.25)' }
+    : { ring:'#ef4444', glow:'rgba(239,68,68,0.25)' };
+
   const anim = status === 'active'
     ? 'bus-ring-anim 2s ease-out infinite'
-    : 'none';
+    : '';
+
   return `<div class="bus-mk-wrap">
     <div class="bus-mk-ring" style="
-      border-color : ${col.ring};
-      box-shadow   : 0 0 0 0 ${col.glow};
-      animation    : ${anim};
+      border-color: ${col.ring};
+      box-shadow: 0 0 0 0 ${col.glow};
+      animation: ${anim};
     "></div>
-    <div class="bus-mk-inner"
-         style="transform:rotate(${heading || 0}deg)">
+    <div class="bus-mk-inner" style="transform:rotate(${heading || 0}deg)">
       ${busSVG(status, 36)}
     </div>
   </div>`;
@@ -891,13 +980,13 @@ function setLayer(name) {
   showToast(name === 'sat' ? '🛰 Satellite view' : '🗺 Map view');
 }
 
-function makeBusIcon(status, heading = 0) {
+function makeBusIcon(status, heading) {
   return L.divIcon({
-    className:   '',
-    html:        busMarkerHTML(status, heading || 0),
-    iconSize:    [68, 52],
-    iconAnchor:  [34, 26],
-    popupAnchor: [0, -28],
+    className: '',
+    html:      busMarkerHTML(status, heading || 0),
+    iconSize:  [72, 48],
+    iconAnchor: [36, 24],
+    popupAnchor: [0, -26],
   });
 }
 
